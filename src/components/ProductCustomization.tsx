@@ -119,7 +119,7 @@ function Panel({ beverage, mobileOpen, onClose }: Props & { beverage: Beverage }
           data-lenis-prevent
           aria-label="Customize your drink"
           className={`no-scrollbar flex flex-col justify-between overflow-y-auto shadow-2xl transition-transform duration-300 ease-out
-            fixed inset-x-0 bottom-0 z-[65] max-h-[88svh] rounded-t-3xl border-t border-white/20 bg-[#142419]/95 p-6 backdrop-blur-2xl
+            fixed inset-x-0 bottom-0 z-[65] max-h-[88svh] rounded-t-3xl border-t border-white/20 bg-[#142419]/95 p-6 backdrop-blur-md
             ${mobileOpen ? "pointer-events-auto translate-y-0" : "pointer-events-none translate-y-full"}
             md:pointer-events-auto md:static md:z-20 md:max-h-full md:min-h-[460px] md:w-[320px] md:translate-y-0 md:rounded-3xl md:border md:border-white/15 md:bg-black/40 md:p-4 md:backdrop-blur-xl lg:w-[356px]`}
           style={{ color: cardInk }}

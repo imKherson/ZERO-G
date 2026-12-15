@@ -12,10 +12,15 @@ import IngredientParticles from "./IngredientParticles";
 import BeverageSelector from "./BeverageSelector";
 import ProductCustomization from "./ProductCustomization";
 
+const DRAG_THRESHOLD = 70;
+
 export default function BeverageHero() {
   const { slide, active, next, prev, introDone } = useApp();
   const [panelOpen, setPanelOpen] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
+  const cupDrag = useRef<HTMLDivElement>(null);
+  const wordDrag = useRef<HTMLDivElement>(null);
+  const drag = useRef({ active: false, startX: 0, dx: 0, t: 0 });
   const { ink } = active;
 
   // Close mobile bottom-sheet automatically if resized up to md (>= 768px).
@@ -29,11 +34,11 @@ export default function BeverageHero() {
   }, []);
 
   // Hide UI chrome until the intro lifts, then reveal it.
+  // `.hero-fade` uses opacity only (no transform) so fixed descendants inside ProductCustomization stay viewport-anchored.
   useLayoutEffect(() => {
     gsap.set(".hero-in", { autoAlpha: 0, y: 32 });
     gsap.set(".hero-fade", { autoAlpha: 0 });
   }, []);
-
   useEffect(() => {
     if (!introDone) return;
     const tl = gsap.timeline();
@@ -58,7 +63,7 @@ export default function BeverageHero() {
     };
   }, [introDone]);
 
-  // Keyboard navigation (Left / Right arrows still work).
+  // Keyboard navigation.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
@@ -69,6 +74,35 @@ export default function BeverageHero() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [next, prev]);
+
+  /* Pointer drag / swipe across the stage. */
+  const applyDrag = (dx: number) => {
+    gsap.set(cupDrag.current, { x: dx * 0.7, rotation: dx * 0.015 });
+    gsap.set(wordDrag.current, { x: dx * 0.25 });
+  };
+  const onDown = (e: React.PointerEvent) => {
+    drag.current = { active: true, startX: e.clientX, dx: 0, t: performance.now() };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onMove = (e: React.PointerEvent) => {
+    if (!drag.current.active) return;
+    drag.current.dx = e.clientX - drag.current.startX;
+    applyDrag(drag.current.dx);
+  };
+  const onUp = () => {
+    const d = drag.current;
+    if (!d.active) return;
+    d.active = false;
+    const velocity = Math.abs(d.dx) / Math.max(1, performance.now() - d.t);
+    const commit = Math.abs(d.dx) > DRAG_THRESHOLD || (velocity > 0.5 && Math.abs(d.dx) > 25);
+    gsap.to([cupDrag.current, wordDrag.current], {
+      x: 0,
+      rotation: 0,
+      duration: 0.8,
+      ease: "power3.out",
+    });
+    if (commit) (d.dx < 0 ? next : prev)();
+  };
 
   return (
     <section
@@ -82,13 +116,29 @@ export default function BeverageHero() {
       <DynamicBackground palette={active.palette} />
       <IngredientParticles beverage={active} />
 
-      {/* Visual stage: watermark word and cup share one vertical & horizontal center */}
-      <div className="relative z-10 mt-6 flex h-[270px] w-full shrink-0 items-center justify-center sm:h-[310px] md:static md:mt-0 md:h-auto">
-        <FlavourTypography index={slide.index} dir={slide.dir} />
-        <FloatingBeverage index={slide.index} dir={slide.dir} />
+      {/* Desktop (>= 768px) full-bleed drag surface (below side panels, above visuals) */}
+      <div
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        className="absolute inset-0 z-[15] hidden cursor-grab touch-pan-y active:cursor-grabbing md:block"
+        aria-hidden
+      />
+
+      {/* Top visual stage on mobile (< 768px): fixed-height shared stage so the watermark word and cup share one vertical center (static passthrough on md+) */}
+      <div
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        className="relative z-10 mt-4 flex h-[280px] w-full shrink-0 cursor-grab touch-pan-y items-center justify-center active:cursor-grabbing sm:h-[320px] md:static md:mt-0 md:h-auto md:cursor-auto"
+      >
+        <FlavourTypography index={slide.index} dir={slide.dir} dragRef={wordDrag} />
+        <FloatingBeverage index={slide.index} dir={slide.dir} dragRef={cupDrag} />
       </div>
 
-      {/* Product Info Block */}
+      {/* Middle on mobile (< 768px), below the cup · Left column on desktop (>= 768px) */}
       <div className="hero-in relative z-20 flex w-full flex-col items-center text-center md:pointer-events-none md:absolute md:inset-y-0 md:left-6 md:right-auto md:flex md:w-[235px] md:items-center md:px-0 md:pt-20 md:pb-24 md:text-left lg:left-8 lg:w-[30%] lg:min-w-[310px] xl:left-12">
         <div key={active.id} style={{ color: ink }} className="mx-auto max-w-md md:mx-0">
           <div className="fx flex items-center justify-center gap-2.5 text-[11px] tracking-[0.26em] md:justify-start md:gap-3 md:text-xs md:tracking-[0.3em]">
@@ -143,7 +193,7 @@ export default function BeverageHero() {
         </div>
       </div>
 
-      {/* Bottom controls: thumbnail selector + MAKE IT YOURS trigger */}
+      {/* Bottom on mobile (< 768px): thumbnail selector + MAKE IT YOURS trigger */}
       <div className="relative z-20 mt-auto flex w-full flex-col items-center gap-4 pt-4 md:static md:mt-0 md:pt-0">
         <BeverageSelector />
 
@@ -157,7 +207,7 @@ export default function BeverageHero() {
         </button>
       </div>
 
-      {/* Customization panel */}
+      {/* Right panel on md+ (>= 768px) · High-z-index frosted bottom-sheet modal below md (< 768px) */}
       <ProductCustomization mobileOpen={panelOpen} onClose={() => setPanelOpen(false)} />
     </section>
   );

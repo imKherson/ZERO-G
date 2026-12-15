@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useApp } from "./AppProvider";
 
@@ -50,12 +50,13 @@ export default function IntroLoader() {
   }, [finishIntro, initialGone]);
 
   // Fast (~0.8s) navigation transition triggered by Navbar links
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!navTransition) return;
     const { target } = navTransition;
     if (!initialGone) {
-      // If clicked while initial intro is still active, jump immediately
+      // If clicked while initial intro is still active, jump immediately and clear state
       scrollToId(target, true);
+      completeNavTransition();
       return;
     }
 
@@ -119,7 +120,7 @@ export default function IntroLoader() {
   return (
     <div
       ref={root}
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#294D32] text-[#E3EBCB]"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#294D32] text-[#E3EBCB] will-change-transform"
       role="status"
       aria-label="ZERO-G transition"
     >

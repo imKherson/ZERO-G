@@ -117,7 +117,7 @@ export default function Navbar() {
       </nav>
 
       {open && (
-        <ul className="flex flex-col gap-1 border-b border-white/10 bg-[#0d0b09]/95 px-6 pb-6 pt-2 text-[#f5efe6] shadow-2xl backdrop-blur-xl md:hidden">
+        <ul className="flex flex-col gap-1 border-b border-white/10 bg-[#0d0b09]/95 px-6 pb-6 pt-2 text-[#f5efe6] shadow-2xl backdrop-blur-sm md:hidden">
           {[...LINKS, { label: "Order Now", target: "menu" }].map((l) => (
             <li key={l.label}>
               <button

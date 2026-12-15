@@ -5,9 +5,10 @@ import Image from "next/image";
 import gsap from "gsap";
 import { BEVERAGES } from "@/data/beverages";
 
-type Props = { index: number; dir: 1 | -1 };
+type Props = { index: number; dir: 1 | -1; dragRef: React.RefObject<HTMLDivElement | null> };
 
-export default function FloatingBeverage({ index, dir }: Props) {
+/** Centerpiece cup: all six are stacked, the active one swings in while the old one swings out. */
+export default function FloatingBeverage({ index, dir, dragRef }: Props) {
   const cups = useRef<(HTMLDivElement | null)[]>([]);
   const floatRef = useRef<HTMLDivElement>(null);
   const prev = useRef(index);
@@ -43,10 +44,11 @@ export default function FloatingBeverage({ index, dir }: Props) {
     prev.current = index;
   }, [index, dir]);
 
+  // Continuous levitation.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const tween = gsap.to(floatRef.current, {
-      y: -12,
+      y: -14,
       rotation: 1.8,
       duration: 3.2,
       ease: "sine.inOut",
@@ -59,7 +61,10 @@ export default function FloatingBeverage({ index, dir }: Props) {
   }, []);
 
   return (
-    <div className="pointer-events-none relative z-10 aspect-[3/4] h-[250px] w-auto shrink-0 sm:h-[290px] md:absolute md:left-1/2 md:top-1/2 md:h-[min(54vh,500px)] md:-translate-x-1/2 md:-translate-y-1/2 lg:h-[min(62vh,640px)] lg:scale-110">
+    <div
+      ref={dragRef}
+      className="pointer-events-none relative z-10 mx-auto aspect-[3/4] h-[248px] w-auto shrink-0 sm:h-[288px] md:absolute md:left-1/2 md:top-[50%] md:mx-0 md:h-[min(54vh,500px)] md:w-auto md:-translate-x-1/2 md:-translate-y-1/2 lg:h-[min(62vh,640px)] lg:scale-110"
+    >
       <div ref={floatRef} className="relative h-full w-full">
         {BEVERAGES.map((b, i) => (
           <div
@@ -75,9 +80,9 @@ export default function FloatingBeverage({ index, dir }: Props) {
               alt={`${b.name} — ${b.category}`}
               fill
               priority={i === initial}
-              sizes="(max-width: 1024px) 70vw, 480px"
+              sizes="(max-width: 768px) 240px, 460px"
               draggable={false}
-              className="select-none object-contain drop-shadow-[0_40px_45px_rgba(0,0,0,0.45)]"
+              className="select-none object-contain md:drop-shadow-[0_32px_36px_rgba(0,0,0,0.42)]"
             />
           </div>
         ))}

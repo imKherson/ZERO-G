@@ -101,12 +101,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   /* ----------------------------- Lenis ----------------------------- */
   useEffect(() => {
+    // Use native hardware-accelerated scrolling on touch/mobile devices.
+    if (window.matchMedia("(pointer: coarse)").matches) return;
     const lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9 });
     lenisRef.current = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
     // Scroll is locked until the intro finishes.
     if (!introRef.current) lenis.stop();
     return () => {
@@ -118,9 +119,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const syncScrollLock = useCallback(() => {
     const lenis = lenisRef.current;
-    if (!lenis) return;
-    if (!introRef.current || drawerRef.current) lenis.stop();
-    else lenis.start();
+    if (lenis) {
+      if (!introRef.current || drawerRef.current) lenis.stop();
+      else lenis.start();
+    } else {
+      document.documentElement.style.overflow = drawerRef.current ? "hidden" : "";
+    }
   }, []);
 
   const finishIntro = useCallback(() => {

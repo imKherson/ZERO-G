@@ -46,11 +46,18 @@ export default function HomeLanding() {
       id="home"
       className="relative flex h-[100svh] min-h-[640px] w-full flex-col overflow-hidden bg-[#0d0b09] text-[#f5efe6]"
     >
-      {/* colour glows from the signature drinks */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-[10%] top-[18%] h-[55vh] w-[55vh] rounded-full bg-[#F19CB3] opacity-30 blur-[120px]" />
-        <div className="absolute left-1/2 top-[10%] h-[60vh] w-[60vh] -translate-x-1/2 rounded-full bg-[#8EA85D] opacity-35 blur-[130px]" />
-        <div className="absolute -right-[10%] top-[18%] h-[55vh] w-[55vh] rounded-full bg-[#BC8246] opacity-35 blur-[120px]" />
+      {/* colour glows from the signature drinks (radial gradients avoid heavy mobile GPU blur passes) */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: [
+            "radial-gradient(circle 42vmax at 12% 38%, rgba(241, 156, 179, 0.28) 0%, transparent 65%)",
+            "radial-gradient(circle 46vmax at 50% 34%, rgba(142, 168, 93, 0.34) 0%, transparent 65%)",
+            "radial-gradient(circle 42vmax at 88% 38%, rgba(188, 130, 70, 0.32) 0%, transparent 65%)",
+          ].join(", "),
+        }}
+      >
         <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0d0b09] to-transparent" />
       </div>
 
@@ -88,9 +95,9 @@ export default function HomeLanding() {
                     alt={`${b.name} — ${b.category}`}
                     fill
                     priority
-                    sizes="(max-width: 640px) 40vw, 340px"
+                    sizes="(max-width: 640px) 36vw, 320px"
                     draggable={false}
-                    className="object-contain drop-shadow-[0_30px_35px_rgba(0,0,0,0.55)]"
+                    className="object-contain md:drop-shadow-[0_24px_26px_rgba(0,0,0,0.48)]"
                   />
                   <span className="font-display absolute -bottom-2 left-1/2 hidden -translate-x-1/2 whitespace-nowrap text-sm tracking-[0.2em] opacity-0 transition-opacity duration-300 group-hover:opacity-100 sm:block">
                     {b.index} · {b.name.toUpperCase()}
