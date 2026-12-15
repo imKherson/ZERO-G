@@ -29,6 +29,7 @@ export default function HomeLanding() {
       duration: 1.1,
       ease: "power3.out",
       stagger: 0.12,
+      clearProps: "transform",
     });
     return () => {
       tween.kill();
@@ -53,45 +54,49 @@ export default function HomeLanding() {
         <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0d0b09] to-transparent" />
       </div>
 
-      {/* wordmark */}
-      <h1
-        className="home-in font-display pointer-events-none absolute left-1/2 top-[44%] z-0 -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap text-[clamp(7rem,30vw,32rem)] leading-none tracking-tight"
-        aria-label="ZERO-G"
-      >
-        ZERO-G
-      </h1>
+      {/* wordmark: keep centering translate on wrapper so GSAP .home-in y-tween cannot overwrite -translate-y-1/2 */}
+      <div className="pointer-events-none absolute left-1/2 top-[44%] z-0 -translate-x-1/2 -translate-y-1/2">
+        <h1
+          className="home-in font-display select-none whitespace-nowrap text-[clamp(6.5rem,min(30vw,50svh),32rem)] leading-none tracking-tight"
+          aria-label="ZERO-G"
+        >
+          ZERO-G
+        </h1>
+      </div>
 
       {/* showcase */}
       <ul className="absolute left-1/2 top-[52%] z-10 flex -translate-x-1/2 -translate-y-1/2 items-end justify-center">
         {SHOWCASE.map((s, i) => {
           const b = BEVERAGES.find((x) => x.id === s.id)!;
           return (
-            <li key={s.id} className={`home-in ${s.lift} ${i === 1 ? "z-10" : ""} -mx-3 sm:-mx-6`}>
-              <button
-                onClick={() => open(s.id)}
-                aria-label={`Explore ${b.name}`}
-                className="drift group relative block h-[min(42vh,430px)] aspect-[3/4] transition-transform duration-500 hover:scale-105"
-                style={
-                  {
-                    "--r": `${s.rot}deg`,
-                    animation: `drift 6s ease-in-out ${s.delay} infinite`,
-                    scale: s.scale,
-                  } as React.CSSProperties
-                }
-              >
-                <Image
-                  src={b.image}
-                  alt={`${b.name} — ${b.category}`}
-                  fill
-                  priority
-                  sizes="(max-width: 640px) 40vw, 340px"
-                  draggable={false}
-                  className="object-contain drop-shadow-[0_30px_35px_rgba(0,0,0,0.55)]"
-                />
-                <span className="font-display absolute -bottom-2 left-1/2 hidden -translate-x-1/2 whitespace-nowrap text-sm tracking-[0.2em] opacity-0 transition-opacity duration-300 group-hover:opacity-100 sm:block">
-                  {b.index} · {b.name.toUpperCase()}
-                </span>
-              </button>
+            <li key={s.id} className={`${s.lift} ${i === 1 ? "z-10" : ""} -mx-3 sm:-mx-6`}>
+              <div className="home-in">
+                <button
+                  onClick={() => open(s.id)}
+                  aria-label={`Explore ${b.name}`}
+                  className="drift group relative block h-[min(42vh,430px)] aspect-[3/4] transition-transform duration-500 hover:scale-105"
+                  style={
+                    {
+                      "--r": `${s.rot}deg`,
+                      animation: `drift 6s ease-in-out ${s.delay} infinite`,
+                      scale: s.scale,
+                    } as React.CSSProperties
+                  }
+                >
+                  <Image
+                    src={b.image}
+                    alt={`${b.name} — ${b.category}`}
+                    fill
+                    priority
+                    sizes="(max-width: 640px) 40vw, 340px"
+                    draggable={false}
+                    className="object-contain drop-shadow-[0_30px_35px_rgba(0,0,0,0.55)]"
+                  />
+                  <span className="font-display absolute -bottom-2 left-1/2 hidden -translate-x-1/2 whitespace-nowrap text-sm tracking-[0.2em] opacity-0 transition-opacity duration-300 group-hover:opacity-100 sm:block">
+                    {b.index} · {b.name.toUpperCase()}
+                  </span>
+                </button>
+              </div>
             </li>
           );
         })}
