@@ -2,7 +2,6 @@
 
 An interactive, motion-driven beverage brand website built with **Next.js 16**, **Tailwind CSS v4**, and **GSAP**. Explore six signature flavour universes, customize every cup in real time (priced in MYR / RM), and manage your order in a persistent shopping bag.
 
-**Live Demo:** https://zero-g-mu.vercel.app/
 
 <!-- 建议把项目截图放到 public/ 或 docs/ 后取消注释
 ![ZERO-G Preview](./docs/preview.png)
