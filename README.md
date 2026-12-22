@@ -1,6 +1,6 @@
 # ZERO-G — Every Sip, A Different World
 
-An interactive, motion-driven beverage brand website built with **Next.js 16**, **Tailwind CSS v4**, and **GSAP**. Explore six signature flavour universes, customize every cup in real time (priced in MYR / RM), and manage your order in a persistent shopping bag.
+An interactive, motion-driven beverage brand website built with **Next.js 16**, **Tailwind CSS v4**, and **GSAP**. Explore six signature flavour universes, customize every cup in real time, and manage your order in a persistent shopping bag.
 
 
 <!-- 建议把项目截图放到 public/ 或 docs/ 后取消注释
